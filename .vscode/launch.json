@@ -1,0 +1,87 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Test Debug",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/debug_test.py",
+            "args": [
+              "--config", "./projects/configs/bevformer/bevformer_base_seg_det_150x150.py",
+              "--checkpoint", "./ckpts/bevformer_base_seg_det_150.pth",
+              "--launcher", "none",
+              "--eval", "bbox"
+            ]
+        },
+        {
+        "name": "BEVFormer Distributed Training",
+        "type": "python",
+        "request": "launch",
+        "program": "-m",
+        "args": [
+            "torch.distributed.launch",
+            "--nproc_per_node=8",
+            "--master_port=28509",
+            "${workspaceFolder}/tools/train.py",
+            "${workspaceFolder}/projects/configs/bevformer/bevformer_base_seg_det_150x150.py",
+            "--launcher", "pytorch",
+            "--deterministic"
+        ],
+        "env": {
+            "PYTHONPATH": "${workspaceFolder}:${env:PYTHONPATH}"
+        },
+        "console": "integratedTerminal"
+        },
+        {
+            "name": "BEVFormer Dist Test",
+            "type": "python",
+            "request": "launch",
+            "program": "-m",
+            "args": [
+                "torch.distributed.launch",
+                "--nproc_per_node=1",
+                "--master_port=29503",
+                "tools/test.py",
+                "./projects/configs/bevformer/bevformer_base_seg_det_150x150.py",
+                "./ckpts/bevformer_base_seg_det_150.pth",
+                "--launcher", "none",
+                "--eval", "bbox"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}:$PYTHONPATH"
+            },
+            "justMyCode": false
+
+        },
+        {
+            "name": "Visualize Seg & Det",
+            "type": "python",
+            "request": "launch",
+            "module": "visual_det_seg",        // ← .py 빼고 모듈명
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}:$PYTHONPATH"
+            },
+            "justMyCode": false
+        },
+        {
+            "name": "Profile: debug_test (cProfile)",
+            "type": "python",
+            "request": "launch",
+            "module": "cProfile",
+            "args": [
+                "-o", "${workspaceFolder}/prof.out",
+                "${workspaceFolder}/debug_test.py",
+                "--config", "./projects/configs/bevformer/bevformer_base_seg_det_150x150.py",
+                "--checkpoint", "./ckpts/bevformer_base_seg_det_150.pth",
+                "--launcher", "none",
+                "--eval", "bbox"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}
